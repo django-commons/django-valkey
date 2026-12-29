@@ -95,6 +95,7 @@ class SimpleCache(BaseCache):
         key = self.make_and_validate_key(key, version=version)
         client = self.get_client(key, write=True)
         value = self._serializer.dumps(value)
+        timeout = self.get_backend_timeout(timeout)
 
         if timeout == 0:
             if ret := bool(client.set(key, value, nx=True)):
@@ -113,6 +114,7 @@ class SimpleCache(BaseCache):
         key = self.make_and_validate_key(key, version=version)
         client = self.get_client(key, write=True)
         value = self._serializer.dumps(value)
+        timeout = self.get_backend_timeout(timeout)
         if timeout == 0:
             client.delete(key)
         else:
@@ -121,6 +123,7 @@ class SimpleCache(BaseCache):
     def touch(self, key, timeout=DEFAULT_TIMEOUT, version=None):
         key = self.make_and_validate_key(key, version=version)
         client = self.get_client(key, write=True)
+        timeout = self.get_backend_timeout(timeout)
         if timeout is None:
             return bool(client.persist(key))
         else:
